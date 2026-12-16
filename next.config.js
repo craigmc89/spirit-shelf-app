@@ -1,0 +1,2 @@
+/** @type {import('next').NextConfig} */
+module.exports={async rewrites(){return[{source:"/",destination:"/index.html"}]},experimental:{middlewareClientMaxBodySize:"50mb"}};

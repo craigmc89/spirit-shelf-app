@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Spirit Shelf</title><meta name="theme-color" content="#0d0b09">
+<style>
+:root{--bg:#0d0b09;--card:#171310;--card2:#1f1913;--line:#3a2f22;--ink:#f3ead9;--mut:#b8a888;--gold:#c9973f;--amber:#e0aa4e;--red:#c65b4a;--grn:#7fae6d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2a1e10,var(--bg));color:var(--ink);font-family:Inter,system-ui,sans-serif}
+header{padding:22px 18px 8px;max-width:1180px;margin:auto}h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,46px);margin:0;letter-spacing:.5px}h1 span{color:var(--gold)}
+.sub{color:var(--mut);margin:6px 0 0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}.stat b{font-size:22px;color:var(--amber);display:block}.stat small{color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:auto;padding:8px 18px;position:sticky;top:0;background:rgba(13,11,9,.92);backdrop-filter:blur(8px);z-index:5}
+nav button,.btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600}
+nav button.on{background:var(--gold);color:#171106;border-color:var(--gold)}.btn.gold{background:var(--gold);color:#171106}
+main{max-width:1180px;margin:auto;padding:14px 18px 90px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 4px;font-family:Georgia,serif;font-size:19px}.type{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:1.2px}
+.meta{color:var(--mut);font-size:13px;margin:6px 0}.lvl{height:8px;background:#0a0806;border-radius:99px;overflow:hidden;margin:10px 0 4px}.lvl i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--grn))}
+.low{color:#ff9d8a;font-weight:700;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1}
+input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:#0a0806;color:var(--ink);margin:5px 0 10px}
+label{font-size:13px;color:var(--mut)}img.ph{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:#0a0806}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut);margin:2px}
+h2{font-family:Georgia,serif;margin:26px 0 10px}.hide{display:none}.note{color:var(--mut);font-size:14px;line-height:1.5}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(520px,94vw);max-height:90vh;overflow:auto}
+</style></head><body>
+<header><h1>My <span>Spirit Shelf</span></h1><p class="sub">Your bottles, what you can make tonight, and the one bottle that unlocks the rest. Fresh &amp; mixers count as always in.</p>
+<div class="stats" id="stats"></div><p class="note" id="sync"></p></header>
+<nav id="nav"></nav><main id="main"></main>
+<dialog id="dlg"></dialog>
+<script>
+const SEED=[["Giffard Crème de Menthe","Liqueur"],["Jelico liqueur (confirm bottle)","Liqueur"],["Bols Crème de Cacao White","Liqueur"],["Bols Grenadine","Syrup"],["Mother Root Ginger","Non-alcoholic"],["Licor 43","Liqueur"],["Manchester Drinks Co gin liqueur","Gin liqueur"],["Baileys","Cream liqueur"],["Salted caramel cream liqueur","Cream liqueur"],["Lemon, fruit & herb liqueur (confirm)","Liqueur"],["Cointreau","Orange liqueur"],["Grand Marnier","Orange liqueur"],["Mandarin gin liqueur","Gin liqueur"],["Tia Maria Cold Brew","Coffee liqueur"],["Napoleon brandy","Brandy"],["Noilly Prat Original Dry","Dry vermouth"],["Cocchi Vermouth di Torino","Sweet vermouth"],["Aperol","Aperitivo"],["Amaro Montenegro","Amaro"],["Campari","Aperitivo"],["Disaronno Amaretto","Liqueur"],["Absolut Vanilla Vodka","Vodka"],["Lakes Distillery Vodka Espresso Liqueur","Coffee liqueur"],["Dutch Barn Orchard Vodka","Vodka"],["Espolòn Tequila Reposado","Tequila"],["Espolòn Tequila Blanco","Tequila"],["Monkey 47 Gin","Gin"],["Opihr Gin","Gin"],["Pensador Mezcal","Mezcal"],["RedLeg Rum","Rum"],["Ron Centenario 9 Year","Rum"],["Flor de Caña 18 Year","Rum"],["Liverpool Rum 16 Year","Rum"],["Dead Man's Fingers Rum","Rum"],["Jägermeister","Herbal liqueur"],["El Dorado 12 Year","Rum"],["Patrón XO Cafe","Coffee liqueur"],["Liverpool Lost Dock Rum","Rum"],["Evan Williams Eggnog","Cream liqueur"],["Buffalo Trace Bourbon Cream","Cream liqueur"],["Angostura Aromatic Bitters","Bitters"],["Angostura Orange Bitters","Bitters"],["Fee Brothers Black Walnut Bitters","Bitters"],["Gonzalez Byass Pedro Ximénez Nectar","Sherry"],["Bénédictine","Herbal liqueur"],["Peychaud's Bitters","Bitters"],["Fee Brothers Aztec Chocolate Bitters","Bitters"],
+["Lagavulin 16","Scotch whisky"],["Glenfiddich 14","Scotch whisky"],["Bruichladdich","Scotch whisky"],["Maker's Mark 46","Bourbon"],["Jack Daniel's","Whiskey"],["Hatozaki","Japanese whisky"],["Bushmills","Irish whiskey"],["Whiskies — extensive range, to itemise","Whisky"]];
+const WISH_SEED=[{name:"Green Chartreuse",price:59.95,note:"Master of Malt, 16 Dec"},{name:"Luxardo Maraschino",price:25.50,note:"Master of Malt, 16 Dec"},{name:"Cynar",price:16.50,note:"Master of Malt sale, 16 Dec"},{name:"Suze",price:18.50,note:"Master of Malt, 16 Dec"},{name:"Amaro Nonino",price:35.50,note:"Whisky Exchange, 16 Dec"}];
+/* ingredient keys -> match against bottle name/type; fresh = always available */
+const FRESH=["lemon","lime","orange","soda","tonic","ginger beer","ginger ale","cola","cream","egg","sugar","honey","mint","pineapple","grapefruit","cranberry","rosemary","ice","coffee","espresso","prosecco","champagne","milk","cinnamon","nutmeg","salt"];
+const RECIPES=[
+["Negroni",["gin","campari","sweet vermouth"],"30/30/30, stir, orange twist"],
+["Mezcal Negroni",["mezcal","campari","sweet vermouth"],"30/30/30, orange twist"],
+["Boulevardier",["bourbon","campari","sweet vermouth"],"45/30/30, orange twist"],
+["Manhattan",["bourbon","sweet vermouth","angostura aromatic"],"60/30/2 dashes"],
+["Black Manhattan",["bourbon","amaro montenegro","angostura aromatic"],"60/30/2 dashes"],
+["Old Fashioned",["bourbon","angostura aromatic","sugar"],"60ml, 2 dashes, orange twist"],
+["Pedro Ximénez Old Fashioned",["bourbon","pedro ximénez","black walnut"],"60/15, 2 dashes"],
+["Martini",["gin","dry vermouth","orange bitters"],"60/10, lemon twist"],
+["Vieux Carré",["bourbon","brandy","sweet vermouth","bénédictine","peychaud"],"25/25/25/10, dashes"],
+["B&B",["brandy","bénédictine"],"40/40 over ice"],
+["Margarita",["tequila blanco","cointreau","lime"],"50/25/25, salt rim"],
+["Tommy's Margarita",["tequila blanco","lime","honey"],"60/30/15 agave or honey"],
+["Paloma",["tequila blanco","grapefruit","lime","soda"],"50ml, top soda"],
+["Daiquiri",["rum","lime","sugar"],"60/25/15"],
+["Dark 'n' Stormy",["rum","ginger beer","lime"],"60ml floated"],
+["Mojito",["rum","mint","lime","soda"],"50ml, muddle mint"],
+["Espresso Martini",["vodka","tia maria","espresso"],"40/30/30, shake hard"],
+["White Russian",["vodka","coffee liqueur","cream"],"50/25/25"],
+["Grasshopper",["crème de menthe","crème de cacao","cream"],"30/30/30"],
+["Brandy Alexander",["brandy","crème de cacao","cream"],"30/30/30, nutmeg"],
+["Amaretto Sour",["disaronno","lemon","bourbon"],"50/25/25, egg white optional"],
+["Godfather",["scotch","disaronno"],"50/25"],
+["Rusty Nail",["scotch","drambuie"],"50/25"],
+["Aperol Spritz",["aperol","prosecco","soda"],"60/90/30"],
+["Americano",["campari","sweet vermouth","soda"],"30/30, top soda"],
+["Garibaldi",["campari","orange"],"50ml, fluffy OJ"],
+["Hanky Panky",["gin","sweet vermouth","fernet"],"45/45/2 dashes"],
+["Last Word",["gin","chartreuse","maraschino","lime"],"Equal parts 22.5ml"],
+["Aviation",["gin","maraschino","lemon"],"50/15/15"],
+["Martinez",["gin","sweet vermouth","maraschino","orange bitters"],"45/45/10/2 dashes"],
+["Paper Plane",["bourbon","aperol","nonino","lemon"],"Equal parts 22.5ml"],
+["White Negroni",["gin","suze","dry vermouth"],"45/30/30"],
+["Cynar Negroni",["gin","cynar","sweet vermouth"],"30/30/30"],
+["Toronto",["bourbon","fernet","angostura aromatic","sugar"],"60/7.5/2 dashes"],
+["Lion's Tail",["bourbon","allspice","lime","angostura aromatic"],"60/15/15"],
+["Corn 'n' Oil",["rum","falernum","lime","angostura aromatic"],"60/15/10"],
+["Spicy Margarita",["tequila blanco","ancho reyes","lime"],"50/20/25"],
+["Hugo",["st-germain","prosecco","soda","mint"],"40/120/30"],
+["Mother Root Mule (0%)",["mother root","ginger beer","lime"],"50ml, top ginger beer"],
+["Eggnog Nightcap",["eggnog","bourbon","aztec chocolate"],"60/30, nutmeg"],
+["Irish Coffee",["irish whiskey","coffee","cream","sugar"],"50ml, float cream"],
+["Whisky Sour",["bourbon","lemon","sugar","angostura aromatic"],"60/25/15"],
+["Penicillin",["scotch","lemon","honey","ginger beer"],"60/25/15, Islay float"],
+["Sazerac",["bourbon","peychaud","absinthe","sugar"],"60ml, absinthe rinse"],
+["Sidecar",["brandy","cointreau","lemon"],"50/25/25"],
+["French 75",["gin","lemon","sugar","champagne"],"30/15/10, top fizz"]];
+let S=load(); let tab="Shelf", filter="";
+function seed(){return{savedAt:Date.now(),bottles:SEED.map((b,i)=>({id:"s"+i,name:b[0],type:b[1],level:80,price:"",abv:"",photo:"",notes:""})),log:[],wishlist:WISH_SEED}}
+function load(){try{const r=localStorage.getItem("spirit-shelf");if(r)return JSON.parse(r)}catch(e){}return seed()}
+function save(){S.savedAt=Date.now();localStorage.setItem("spirit-shelf",JSON.stringify(S));syncPush();render()}
+let syncTimer;function syncPush(){clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{try{const r=await fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});setSync(r.ok?"Synced to shared shelf ✓":r.status===503?"This device only — connect Postgres on Vercel to sync phone + iPad":"Sync issue ("+r.status+") — saved on this device")}catch(e){setSync("Offline — saved on this device")}},600)}
+function setSync(t){document.getElementById("sync").textContent=t}
+async function syncPull(){try{const r=await fetch("/api/state");if(!r.ok){setSync(r.status===503?"This device only — connect Postgres on Vercel to sync phone + iPad":"");return}
+ const d=await r.json();if(d&&d.bottles){const ids=new Set(S.bottles.map(b=>b.id));d.bottles.forEach(b=>{if(!ids.has(b.id))S.bottles.push(b)});
+ if((d.savedAt||0)> (S.savedAt||0)){const local=S.bottles;S={...d};const m=new Map(S.bottles.map(b=>[b.id,b]));local.forEach(b=>{if(!m.has(b.id))S.bottles.push(b)})}
+ localStorage.setItem("spirit-shelf",JSON.stringify(S));setSync("Synced to shared shelf ✓");render()}}catch(e){}}
+const norm=s=>(s||"").toLowerCase();
+function have(key){if(FRESH.includes(key))return true;return S.bottles.some(b=>b.level>0&&(norm(b.name).includes(key)||norm(b.type).includes(key)||key.split(" ").every(w=>norm(b.name+" "+b.type).includes(w))))}
+function missing(r){return r[1].filter(k=>!have(k))}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ const can=RECIPES.filter(r=>!missing(r).length), one=RECIPES.filter(r=>missing(r).length===1);
+ const low=S.bottles.filter(b=>b.level>0&&b.level<=20), val=S.bottles.reduce((a,b)=>a+(+b.price||0),0);
+ document.getElementById("stats").innerHTML=[[S.bottles.length,"bottles"],[can.length,"cocktails tonight"],[one.length,"one bottle away"],[low.length,"running low"],[val?"£"+val.toFixed(0):"—","shelf value"]].map(x=>`<div class="stat"><b>${x[0]}</b><small>${x[1]}</small></div>`).join("");
+ const tabs=["Shelf","Make tonight","One away","Wishlist","Log","Add bottle"];
+ document.getElementById("nav").innerHTML=tabs.map(t=>`<button class="${tab===t?"on":""}" onclick="tab='${t}';render()">${t}</button>`).join("");
+ const m=document.getElementById("main");
+ if(tab==="Shelf"){const types=[...new Set(S.bottles.map(b=>b.type))].sort();
+  m.innerHTML=`<input placeholder="Search bottles…" value="${esc(filter)}" oninput="filter=this.value;renderShelf()">
+  <div>${types.map(t=>`<span class="pill">${esc(t)} · ${S.bottles.filter(b=>b.type===t).length}</span>`).join("")}</div><div class="grid" id="shelf" style="margin-top:14px"></div>`;renderShelf()}
+ else if(tab==="Make tonight")m.innerHTML=`<h2>Make tonight (${can.length})</h2><div class="grid">${can.map(r=>recipeCard(r)).join("")||"<p class=note>Nothing yet.</p>"}</div>`;
+ else if(tab==="One away"){const by={};one.forEach(r=>{(by[missing(r)[0]]??=[]).push(r)});
+  m.innerHTML=`<h2>One bottle away</h2><p class="note">Buy one of these and the drinks under it unlock. Fresh/mixers already count as in.</p>`+
+  Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([k,rs])=>`<h2 style="text-transform:capitalize">${esc(k)} <span class="pill">unlocks ${rs.length}</span></h2><div class="grid">${rs.map(r=>recipeCard(r)).join("")}</div>`).join("")}
+ else if(tab==="Wishlist"){const ranked=S.wishlist.map(w=>({...w,unlocks:RECIPES.filter(r=>missing(r).length===1&&norm(w.name).includes(missing(r)[0].split(" ").pop())).length})).sort((a,b)=>b.unlocks-a.unlocks);
+  m.innerHTML=`<h2>Wishlist — ranked by cocktails unlocked</h2><div class="grid">${ranked.map((w,i)=>`<div class="card"><div class="type">#${i+1} · unlocks ${w.unlocks}</div><h3>${esc(w.name)}</h3><p class="meta">${w.price?"£"+(+w.price).toFixed(2):""} ${esc(w.note||"")}</p><div class="row"><button class="btn gold" onclick="bought(${S.wishlist.indexOf(S.wishlist.find(x=>x.name===w.name))})">Bought it → shelf</button><button class="btn" onclick="delWish('${esc(w.name)}')">Remove</button></div></div>`).join("")}</div>
+  <h2>Add to wishlist</h2><input id="wn" placeholder="Bottle name"><input id="wp" placeholder="Price £ (optional)" inputmode="decimal"><button class="btn gold" onclick="addWish()">Add</button>`}
+ else if(tab==="Log")m.innerHTML=`<h2>Tasting & cocktail log</h2><div class="grid">${S.log.slice().reverse().map(l=>`<div class="card"><h3>${esc(l.what)}</h3><p class="meta">${esc(l.when)} · ${"★".repeat(l.rating)}${"☆".repeat(10-l.rating)} ${l.rating}/10</p><p class="note">${esc(l.notes||"")}</p></div>`).join("")||"<p class=note>No entries yet — log one from Make tonight.</p>"}</div>`;
+ else m.innerHTML=`<h2>Add a bottle</h2><p class="note">Search a known bottle or type your own; attach a photo of the label. Price and ABV optional.</p>
+  <label>Name</label><input id="an" list="known" placeholder="e.g. Green Chartreuse"><datalist id="known">${[...SEED.map(b=>b[0]),...WISH_SEED.map(w=>w.name),"Drambuie","Fernet-Branca","Absinthe","St-Germain","Ancho Reyes","Falernum","Allspice Dram"].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+  <label>Type</label><input id="at" placeholder="Gin, Amaro, Bourbon…"><label>Price £</label><input id="ap" inputmode="decimal"><label>ABV %</label><input id="aa" inputmode="decimal">
+  <label>Photo</label><input id="aph" type="file" accept="image/*" capture="environment"><label>Notes</label><textarea id="ano"></textarea>
+  <button class="btn gold" onclick="addBottle()">Add to shelf</button>`;
+}
+function renderShelf(){const el=document.getElementById("shelf");if(!el)return;const f=norm(filter);
+ el.innerHTML=S.bottles.filter(b=>!f||norm(b.name+" "+b.type).includes(f)).map(b=>`<div class="card">${b.photo?`<img class="ph" src="${b.photo}">`:""}
+ <div class="type">${esc(b.type)}</div><h3>${esc(b.name)}</h3><p class="meta">${b.price?"£"+esc(b.price):""} ${b.abv?esc(b.abv)+"% ABV":""} ${esc(b.notes||"")}</p>
+ <div class="lvl"><i style="width:${b.level}%"></i></div><small class="meta">${b.level}% full</small> ${b.level>0&&b.level<=20?'<span class="low">Running low — reorder?</span>':b.level===0?'<span class="low">Empty</span>':""}
+ <div class="row"><button class="btn" onclick="level('${b.id}',-10)">−10%</button><button class="btn" onclick="level('${b.id}',10)">+10%</button><button class="btn" onclick="editB('${b.id}')">Edit</button></div></div>`).join("")}
+function recipeCard(r){const miss=missing(r);return `<div class="card"><h3>${esc(r[0])}</h3><p class="meta">${r[1].join(" · ")}</p><p class="note">${esc(r[2])}</p>${miss.length?`<p class="low">Needs: ${miss.join(", ")}</p>`:""}<div class="row"><button class="btn gold" onclick="logDrink('${esc(r[0])}')">Made it — log & rate</button></div></div>`}
+function level(id,d){const b=S.bottles.find(x=>x.id===id);b.level=Math.max(0,Math.min(100,b.level+d));save()}
+function editB(id){const b=S.bottles.find(x=>x.id===id);const d=document.getElementById("dlg");
+ d.innerHTML=`<h2>${esc(b.name)}</h2><label>Name</label><input id="en" value="${esc(b.name)}"><label>Type</label><input id="et" value="${esc(b.type)}">
+ <label>Price £</label><input id="ep" value="${esc(b.price)}"><label>ABV %</label><input id="ea" value="${esc(b.abv)}"><label>Level %</label><input id="el" type="number" value="${b.level}">
+ <label>Photo</label><input id="eph" type="file" accept="image/*"><label>Notes</label><textarea id="eno">${esc(b.notes||"")}</textarea>
+ <div class="row"><button class="btn gold" onclick="saveEdit('${id}')">Save</button><button class="btn" onclick="delB('${id}')">Delete</button><button class="btn" onclick="dlg.close()">Close</button></div>`;d.showModal()}
+async function photoData(input){const f=input.files[0];if(!f)return "";return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))};img.src=URL.createObjectURL(f)})}
+async function saveEdit(id){const b=S.bottles.find(x=>x.id===id);Object.assign(b,{name:en.value,type:et.value,price:ep.value,abv:ea.value,level:Math.max(0,Math.min(100,+el.value||0)),notes:eno.value});const p=await photoData(eph);if(p)b.photo=p;dlg.close();save()}
+function delB(id){if(confirm("Remove this bottle?")){S.bottles=S.bottles.filter(b=>b.id!==id);dlg.close();save()}}
+async function addBottle(){if(!an.value.trim())return alert("Name needed");S.bottles.unshift({id:"b"+Date.now(),name:an.value.trim(),type:at.value||"Spirit",price:ap.value,abv:aa.value,level:100,photo:await photoData(aph),notes:ano.value});tab="Shelf";save()}
+function logDrink(what){const rating=+prompt("Rate "+what+" out of 10");if(!rating)return;const notes=prompt("Notes (optional)")||"";S.log.push({what,rating:Math.max(1,Math.min(10,rating)),notes,when:new Date().toLocaleDateString("en-GB")});tab="Log";save()}
+function addWish(){if(!wn.value.trim())return;S.wishlist.push({name:wn.value.trim(),price:+wp.value||"",note:""});save()}
+function delWish(n){S.wishlist=S.wishlist.filter(w=>w.name!==n);save()}
+function bought(i){const w=S.wishlist[i];S.bottles.unshift({id:"b"+Date.now(),name:w.name,type:"Spirit",price:w.price||"",abv:"",level:100,photo:"",notes:""});S.wishlist.splice(i,1);tab="Shelf";save()}
+render();syncPull();
+</script></body></html>
